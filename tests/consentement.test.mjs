@@ -45,30 +45,38 @@ check("5. url_passthrough activé", avant.some((e) => e[0] === "set" && e[1] ===
 check("6. balise Google chargée dès l'arrivée (mode avancé)", scripts.some((s) => s.includes("googletagmanager.com/gtag/js")), JSON.stringify(scripts));
 check("7. GA4 et Google Ads configurés sans attendre l'accord",
   avant.some((e) => e[0] === "config" && e[1] === "G-NKVJWQLPEW") && avant.some((e) => e[0] === "config" && e[1] === "AW-18575408445"));
-check("8. conversions améliorées désactivées (téléphone jamais envoyé sans accord)",
-  avant.find((e) => e[0] === "config" && e[1] === "AW-18575408445")[2].allow_enhanced_conversions === false);
+check("8. conversions améliorées activées dans la configuration (les données ne partent qu'avec accord, voir 12 et 17)",
+  avant.find((e) => e[0] === "config" && e[1] === "AW-18575408445")[2].allow_enhanced_conversions === true);
 
 // Le visiteur REFUSE tout, puis envoie le formulaire
 const n0 = ctx.dataLayer.length;
 ctx.dhOnConsent({ audience: false, ads: false });
-ctx.dhLead({ logement: "maison", tel: "+33600000000" });
+ctx.dhLead({ logement: "maison", tel: "06 00 00 00 00", email: "Marie@Exemple.fr" });
 const apres = seq().slice(n0);
 check("9. refus transmis à Google", apres.some((e) => e[0] === "consent" && e[1] === "update" && e[2].ad_storage === "denied"));
 check("10. CONVERSION ENVOYÉE MALGRÉ LE REFUS (signal anonyme)",
   apres.some((e) => e[0] === "event" && e[1] === "conversion" && e[2].send_to === "AW-18575408445/wZC8CJC8xbgdEL36uJlF"), JSON.stringify(apres));
 check("11. generate_lead envoyé malgré le refus", apres.some((e) => e[0] === "event" && e[1] === "generate_lead"));
-check("12. aucun téléphone transmis à Google après refus", !apres.some((e) => e[0] === "set" && e[1] === "user_data"));
+check("12. aucun email ni téléphone transmis à Google après refus", !apres.some((e) => e[0] === "set" && e[1] === "user_data"));
 check("13. Pixel Meta non déclenché après refus", ctx.fbqAppele !== true);
 
 // Le visiteur ACCEPTE : tout doit continuer de marcher
 const n1 = ctx.dataLayer.length;
 let fbq = 0; ctx.fbq = () => fbq++;
 ctx.dhOnConsent({ audience: true, ads: true });
-ctx.dhLead({ logement: "maison", tel: "+33600000000" });
+ctx.dhLead({ logement: "maison", tel: "06 12 34 56 78", email: "  Marie@Exemple.fr " });
 const accepte = seq().slice(n1);
 check("14. acceptation transmise à Google", accepte.some((e) => e[0] === "consent" && e[1] === "update" && e[2].ad_storage === "granted"));
 check("15. conversion envoyée après acceptation", accepte.some((e) => e[0] === "event" && e[1] === "conversion"));
 check("16. Pixel Meta déclenché seulement après acceptation", fbq === 1, "appels fbq : " + fbq);
+const ud = accepte.find((e) => e[0] === "set" && e[1] === "user_data");
+check("17. conversions améliorées après acceptation : email en minuscules et téléphone au format +33", ud && ud[2].email === "marie@exemple.fr" && ud[2].phone_number === "+33612345678", JSON.stringify(ud));
+for (const [tel, attendu] of [["0033 6 12 34 56 78", "+33612345678"], ["+33 6 12 34 56 78", "+33612345678"], ["12345", undefined]]) {
+  const n2 = ctx.dataLayer.length;
+  ctx.dhLead({ logement: "maison", tel, email: "" });
+  const u = seq().slice(n2).filter((e) => e[0] === "set" && e[1] === "user_data").pop();
+  check(`18. format du téléphone « ${tel} »`, attendu ? u && u[2].phone_number === attendu && !("email" in u[2]) : !u || !("phone_number" in u[2]), JSON.stringify(u));
+}
 
 console.log(ok.map((s) => "  OK  " + s).join("\n"));
 if (ko.length) { console.log("\n" + ko.map((s) => "  KO  " + s).join("\n")); process.exit(1); }

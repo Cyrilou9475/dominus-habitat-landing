@@ -739,7 +739,7 @@ html.cookie-open{overflow:hidden}
     ga4: "G-NKVJWQLPEW", // GA4 dominushabitat.com (propriété 564354445)
     adsId: "AW-18575408445",
     adsLabel: "wZC8CJC8xbgdEL36uJlF",
-    adsEnhanced: false  // conversions améliorées (téléphone haché par Google) : à activer après validation de la politique de confidentialité
+    adsEnhanced: true  // conversions améliorées : email et téléphone transmis à Google (haché par la balise) UNIQUEMENT avec le consentement publicitaire
   };
   var ATTR_KEY = "dh-attribution", ATTR = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"];
   var consent = { audience: false, ads: false }, viewed = false;
@@ -800,9 +800,22 @@ html.cookie-open{overflow:hidden}
     // Envoyé quel que soit le choix : l'état du consentement, lui, décide côté Google de ce qui est stocké
     gtag("event", name, Object.assign({ page_path: location.pathname, variante: window.DH_VARIANTE }, params || {}));
   };
+  // Numéro au format international attendu par Google (+33…) ; chaîne vide si le numéro est inexploitable
+  function toE164(t){
+    var d = String(t || "").replace(/\D/g, "");
+    if (d.indexOf("0033") === 0) d = d.slice(2);
+    if (d.indexOf("33") === 0 && d.length === 11) return "+" + d;
+    if (d.charAt(0) === "0" && d.length === 10) return "+33" + d.slice(1);
+    return "";
+  }
   window.dhLead = function(lead){
-    // Les conversions améliorées (téléphone haché) n'ont lieu qu'avec consentement publicitaire explicite
-    if (consent.ads && CFG.adsEnhanced && lead && lead.tel) gtag("set", "user_data", { phone_number: lead.tel });
+    // Conversions améliorées : email et téléphone (la balise les chiffre en SHA-256 avant l'envoi), uniquement avec consentement publicitaire explicite
+    if (consent.ads && CFG.adsEnhanced && lead){
+      var ud = {}, em = String(lead.email || "").trim().toLowerCase(), ph = toE164(lead.tel);
+      if (em) ud.email = em;
+      if (ph) ud.phone_number = ph;
+      if (ud.email || ud.phone_number) gtag("set", "user_data", ud);
+    }
     window.dhEvent("generate_lead", { logement: lead && lead.logement });
     if (CFG.adsId && CFG.adsLabel) gtag("event", "conversion", { send_to: CFG.adsId + "/" + CFG.adsLabel });
     // Meta n'a pas de mode de consentement : le pixel ne part qu'après acceptation
@@ -861,7 +874,7 @@ html.cookie-open{overflow:hidden}
     <button type="button" class="btn btn-line cookie-more" data-cookie-custom-open>Personnaliser mes choix</button>
     <div class="cookie-custom" hidden>
       <label class="cookie-opt"><input type="checkbox" data-cookie-audience><span><strong>Mesure d’audience</strong><span>Google Analytics : pages vues, clics et demandes d’étude, pour améliorer le site.</span></span></label>
-      <label class="cookie-opt"><input type="checkbox" data-cookie-ads><span><strong>Publicité</strong><span>Pixel Meta et suivi des conversions Google Ads : mesurer l’efficacité de nos publicités.</span></span></label>
+      <label class="cookie-opt"><input type="checkbox" data-cookie-ads><span><strong>Publicité</strong><span>Pixel Meta et suivi des conversions Google Ads, avec votre email et votre téléphone chiffrés à l’envoi de votre demande : mesurer l’efficacité de nos publicités.</span></span></label>
       <div class="cookie-actions">
         <button type="button" class="btn btn-outline" data-cookie-custom-back>Retour</button>
         <button type="button" class="btn btn-gold" data-cookie-custom-save>Enregistrer</button>
