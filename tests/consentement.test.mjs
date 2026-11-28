@@ -20,10 +20,10 @@ const doc = {
 const store = {};
 const ctx = {
   console,
-  document: doc,
-  location: { search: "?gclid=TESTCLICK123&utm_source=google&utm_campaign=DH-Search-ITE", pathname: "/lp/isolation-exterieure/" },
+  document: Object.assign(doc, { referrer: "https://www.google.com/search?q=isolation+exterieure&secret=abc" }),
+  location: { search: "?gclid=TESTCLICK123&utm_source=google&utm_campaign=DH-Search-ITE", pathname: "/lp/isolation-exterieure/", hostname: "dominushabitat.com" },
   sessionStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v) },
-  URLSearchParams,
+  URLSearchParams, URL,
   fetch: async () => ({ ok: true }),
   setTimeout, AbortController, Promise, Object, JSON, Array, Date, String, Error,
 };
@@ -77,6 +77,12 @@ for (const [tel, attendu] of [["0033 6 12 34 56 78", "+33612345678"], ["+33 6 12
   const u = seq().slice(n2).filter((e) => e[0] === "set" && e[1] === "user_data").pop();
   check(`18. format du téléphone « ${tel} »`, attendu ? u && u[2].phone_number === attendu && !("email" in u[2]) : !u || !("phone_number" in u[2]), JSON.stringify(u));
 }
+
+const envoyes = [];
+ctx.fetch = async (url, init) => { envoyes.push(JSON.parse(init.body)); return { ok: true }; };
+await ctx.dhSendLead({ nom: "Test", cp: "77500" });
+check("19. site d'origine transmis (domaine seulement, sans chemin ni paramètres)", envoyes.length > 0 && envoyes.every((b) => b.referrer === "google.com"), JSON.stringify(envoyes.map((b) => b.referrer)));
+check("20. gclid et utm toujours transmis", envoyes.every((b) => b.gclid === "TESTCLICK123" && b.utm_campaign === "DH-Search-ITE"));
 
 console.log(ok.map((s) => "  OK  " + s).join("\n"));
 if (ko.length) { console.log("\n" + ko.map((s) => "  KO  " + s).join("\n")); process.exit(1); }

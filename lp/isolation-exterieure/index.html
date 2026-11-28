@@ -795,6 +795,13 @@ html.cookie-open{overflow:hidden}
     var out = saved || {};
     if (has) ATTR.forEach(function(k){ if (fresh[k]) out[k] = fresh[k]; });
     if (!out.page_origine) out.page_origine = location.pathname + location.search;
+    // Site d'où vient le visiteur (nom de domaine seulement, jamais l'adresse complète) : permet de repérer le référencement naturel
+    if (!out.referrer){
+      try {
+        var rh = new URL(document.referrer).hostname.replace(/^www\./, "");
+        if (rh && rh !== location.hostname.replace(/^www\./, "")) out.referrer = rh.slice(0, 100);
+      } catch (e) {}
+    }
     try { sessionStorage.setItem(ATTR_KEY, JSON.stringify(out)); } catch (e) {}
     return out;
   }
