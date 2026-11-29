@@ -271,14 +271,11 @@ LP_JS = r"""<script>
     if (e.target.name === "proprietaire") document.getElementById("err-proprietaire").textContent = "";
   });
   majStatut();
-  // Test : case facultative (« case ») ou choix oui / non obligatoire (« choix »). Tirage au sort à chaque chargement, sans rien stocker ; la version vue part avec la demande.
-  var emailUi = Math.random() < 0.5 ? "case" : "choix";
-  Array.prototype.forEach.call(form.querySelectorAll("[data-ui]"), function(el){ el.hidden = el.getAttribute("data-ui") !== emailUi; });
+  // Emails de conseils et d'offres : une case facultative (le test case / oui-non a donné le même taux d'accord, la case est gardée)
+  var emailUi = "case";
   function emailConsent(){
-    var txt = (emailUi === "case" ? form.querySelector("[data-ui=case] span") : form.querySelector("[data-ui=choix] legend")).textContent.replace(/\s+/g, " ").trim();
-    if (emailUi === "case") return { valeur: form.querySelector("input[name=consentement_email_case]").checked ? "oui" : "non", texte: txt };
-    var r = form.querySelector("input[name=consentement_email]:checked");
-    return { valeur: r ? r.value : "", texte: txt };
+    var txt = form.querySelector("[data-ui=case] span").textContent.replace(/\s+/g, " ").trim();
+    return { valeur: form.querySelector("input[name=consentement_email_case]").checked ? "oui" : "non", texte: txt };
   }
   form.addEventListener("submit", function(e){
     e.preventDefault();
@@ -294,7 +291,6 @@ LP_JS = r"""<script>
     var statut = form.querySelector("input[name=proprietaire]:checked");
     if (picked) ok = setError(form.querySelector("input[name=proprietaire]"), "err-proprietaire", statut ? "" : "Indiquez si vous êtes propriétaire ou locataire.") && ok;
     ok = setError(form.consentement, "err-consent", form.consentement.checked ? "" : "Cochez la case pour que nous puissions vous rappeler.") && ok;
-    ok = setError(null, "err-email-choix", emailConsent().valeur ? "" : "Répondez par oui ou par non pour envoyer votre demande.") && ok;
     if (!ok){ var bad = form.querySelector("[aria-invalid=true]"); if (bad) bad.focus(); return; }
     var emailC = emailConsent();
     var data = { prenom: form.prenom.value.trim(), tel: form.tel.value.trim(), email: form.email.value.trim(), cp: form.cp.value.trim(), logement: picked.value, proprietaire: statut.value, consentement: "oui", consentement_email: emailC.valeur, consentement_email_texte: emailC.texte, consentement_email_ui: emailUi, page: location.href };
@@ -614,7 +610,7 @@ def page_fiche(index, c, others, out_root):
 
 def page_lp(index, items, out_root):
     """Page d'atterrissage publicitaire : message = annonce, 3 chantiers, 3 arguments, formulaire court. noindex."""
-    strip = carousel(items[:3], "Trois chantiers avant, pendant, après", priority_first=True) if items else ""
+    strip = carousel(items[:3], "Trois chantiers avant, pendant, après") if items else ""
     body = f"""<div class="roof-bottom">
   <div class="page-hero lp-hero roof-panel">
     <div class="wrap lp-grid">
@@ -632,7 +628,7 @@ def page_lp(index, items, out_root):
       <div class="lead" id="etude">
         <form id="lead-form" class="lp-form" novalidate action="/" method="post">
           <h2 id="lp-form">Demander mon étude gratuite</h2>
-          <p class="lead-intro">Six questions, moins d'une minute.</p>
+          <p class="lead-intro">Moins d'une minute, sans engagement.</p>
           <div class="field"><label for="lp-prenom">Prénom</label><input id="lp-prenom" name="prenom" type="text" autocomplete="given-name" required maxlength="60" aria-describedby="err-prenom"><span class="err" id="err-prenom"></span></div>
           <div class="field"><label for="lp-tel">Téléphone</label><input id="lp-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" aria-describedby="err-tel"><span class="err" id="err-tel"></span></div>
           <div class="field"><label for="lp-email">Email</label><input id="lp-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" aria-describedby="err-email"><span class="err" id="err-email"></span></div>
@@ -649,15 +645,8 @@ def page_lp(index, items, out_root):
             </div>
             <span class="err" id="err-proprietaire" role="alert"></span>
           </fieldset>
-          <label class="consent-check"><input type="checkbox" name="consentement" required> J'accepte d'être rappelé par Dominus Habitat au sujet de mon projet et que mes coordonnées soient transmises à une entreprise partenaire certifiée RGE pour la visite technique et le devis. <a href="/confidentialite.html">Politique de confidentialité</a>.<span class="err" id="err-consent"></span></label>
+          <label class="consent-check"><input type="checkbox" name="consentement" required><span>J'accepte d'être rappelé par Dominus Habitat au sujet de mon projet et que mes coordonnées soient transmises à une entreprise partenaire certifiée RGE pour la visite technique et le devis. <a href="/confidentialite.html">Politique de confidentialité</a>.<span class="err" id="err-consent"></span></span></label>
           <label class="consent-check consent-email" data-ui="case"><input type="checkbox" name="consentement_email_case" value="oui"><span>Je souhaite recevoir par email les conseils et offres de Dominus Habitat. Je peux me désinscrire à tout moment.</span></label>
-          <fieldset class="choix-email" data-ui="choix" hidden><legend>Je souhaite recevoir par email les conseils et offres de Dominus Habitat. Je peux me désinscrire à tout moment.</legend>
-            <div class="statut-choices">
-              <label class="big-choice"><input type="radio" name="consentement_email" value="oui" required><span>Oui</span></label>
-              <label class="big-choice"><input type="radio" name="consentement_email" value="non"><span>Non</span></label>
-            </div>
-            <span class="err" id="err-email-choix" role="alert"></span>
-          </fieldset>
           <label class="visually-hidden" for="lp-website" aria-hidden="true">Ne pas remplir</label><input class="visually-hidden" id="lp-website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_term"><input type="hidden" name="utm_content"><input type="hidden" name="gclid"><input type="hidden" name="fbclid"><input type="hidden" name="page_origine"><input type="hidden" name="variante">
           <button type="submit" class="btn btn-gold btn-block" data-ab="cta" data-a="Demander mon étude gratuite" data-b="Recevoir mon étude gratuite">Demander mon étude gratuite{ARROW}</button>
@@ -679,6 +668,25 @@ def page_lp(index, items, out_root):
     <h2 id="lp-ch">{esc(INTRO)}</h2>
     <p class="lede">{esc(REASSURANCE)}</p>
     {strip or '<p class="vide">Les photos des chantiers arrivent très prochainement.</p>'}
+  </div>
+</section>
+<section class="lp-cout" aria-labelledby="lp-cout">
+  <div class="wrap">
+    <p class="kicker">Aides et financement</p>
+    <h2 id="lp-cout">Combien ça coûte ?</h2>
+    <p class="lede">Le prix dépend de votre maison : surface des murs, état de la façade, isolant et finition. Votre conseiller l'établit pendant l'étude gratuite, avec les aides auxquelles vous avez droit.</p>
+    <ul class="aides-liste">
+      <li class="aide"><h3>Prime CEE</h3><p>Versée par les fournisseurs d'énergie, pour tous les foyers, sans condition de revenus. Son montant dépend de la surface isolée et de votre zone climatique.</p><a href="https://mesaides.france-renov.gouv.fr/aides" target="_blank" rel="noopener">Les aides sur France Rénov'</a></li>
+      <li class="aide"><h3>MaPrimeRénov' rénovation d'ampleur</h3><p>L'isolation des murs n'est plus aidée seule depuis le 1<sup>er</sup> janvier 2026, mais elle l'est dans un projet de rénovation globale (au moins deux postes d'isolation et un vrai gain de performance). Le montant dépend de vos revenus.</p><a href="https://france-renov.gouv.fr/aides/maprimerenov-renovation-ampleur" target="_blank" rel="noopener">Conditions sur France Rénov'</a></li>
+      <li class="aide"><h3>TVA à 5,5 %</h3><p>Au lieu de 20 %, pour une maison de plus de 2 ans et des travaux réalisés par une entreprise certifiée RGE.</p><a href="https://france-renov.gouv.fr/aides/tva-taux-reduit" target="_blank" rel="noopener">La TVA réduite</a></li>
+      <li class="aide"><h3>Éco-prêt à taux zéro</h3><p>Un prêt sans intérêts pour financer ce qui reste à votre charge, sans condition de revenus.</p><a href="https://france-renov.gouv.fr/aides/eco-pret-taux-zero" target="_blank" rel="noopener">L'éco-PTZ</a></li>
+      <li class="aide"><h3>Aides locales</h3><p>Certaines régions, départements ou communes ajoutent leur propre aide. Votre conseiller vérifie celles de votre commune.</p><a href="https://mesaides.france-renov.gouv.fr/simulation" target="_blank" rel="noopener">Simuler mes aides</a></li>
+    </ul>
+    <div class="reste">
+      <h3>Votre reste à charge</h3>
+      <p><strong>Prix des travaux − aides = reste à charge.</strong> Les aides se cumulent sous conditions, sans dépasser le coût des travaux. Pendant l'étude gratuite, votre conseiller calcule ce montant pour votre maison, avant toute signature.</p>
+    </div>
+    <p class="hero-actions center"><a class="btn btn-gold" href="#lp-form" data-cta="lp-aides">Connaître mes aides{ARROW}</a></p>
   </div>
 </section>
 <section class="alt lp-args" aria-labelledby="lp-args">

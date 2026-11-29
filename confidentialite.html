@@ -379,23 +379,35 @@ body{padding-bottom:var(--renov-h)}
 /* ---------- Bandeau cookies ---------- */
 .link-btn{background:none;border:0;padding:0;font:inherit;color:var(--text);cursor:pointer;text-align:left}
 .link-btn:hover{text-decoration:underline}
-.cookie-banner{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px 16px calc(16px + var(--renov-h));background:rgba(10,31,58,.68);overscroll-behavior:contain}
-.cookie-box{width:100%;max-width:500px;max-height:calc(100vh - 32px - var(--renov-h));overflow:auto;background:#fff;color:var(--text);border-top:5px solid var(--gold);border-radius:12px;padding:clamp(24px,4vw,36px);box-shadow:0 30px 80px -20px rgba(5,15,30,.6)}
+.cookie-banner{position:fixed;left:0;right:0;bottom:var(--renov-h);z-index:70;padding:0 12px 12px;pointer-events:none}
+.cookie-box{pointer-events:auto;width:100%;max-width:1040px;margin:0 auto;max-height:min(70vh,560px);overflow:auto;background:#fff;color:var(--text);border-top:4px solid var(--gold);border-radius:12px;padding:14px 18px;box-shadow:0 -8px 32px -8px rgba(5,15,30,.35);display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center}
 .cookie-box:focus{outline:none}
-.cookie-box .cookie-title{font:700 1.5rem/1.2 var(--serif);color:var(--ink);margin-bottom:.75rem}
-.cookie-box p{font-size:1rem;color:var(--text)}
+.cookie-box .cookie-title{font:700 1rem/1.3 var(--serif);color:var(--ink);margin:0}
+.cookie-box p{font-size:.88rem;line-height:1.45;color:var(--text);margin:0}
 .cookie-box a{color:var(--marine)}
-.cookie-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1.5rem}
+.cookie-text{grid-column:1}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.cookie-actions .btn{min-height:44px;padding:10px 18px;font-size:.95rem}
 .cookie-actions[hidden],.cookie-more[hidden],.cookie-custom[hidden]{display:none}
-.cookie-more{width:100%;margin-top:12px}
+.cookie-more{min-height:44px}
+.cookie-custom{grid-column:1/-1}
+.cookie-custom .cookie-actions{margin-top:12px}
+html.cookie-open body{padding-bottom:calc(var(--cookie-h, 0px) + var(--renov-h))}
+html.cookie-open .mobile-cta{display:none}
+html.cookie-open .aides-card{bottom:calc(var(--renov-h) + var(--cookie-h, 0px) + 24px)}
+@media (max-width:720px){
+  .cookie-banner{padding:0}
+  .cookie-box{grid-template-columns:1fr;border-radius:12px 12px 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .cookie-actions{justify-content:stretch}
+  .cookie-actions .btn{flex:1 1 0}
+}
 .cookie-opt{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:var(--radius);cursor:pointer}
 .cookie-opt input{width:22px;height:22px;margin-top:2px;flex-shrink:0;accent-color:var(--marine)}
 .cookie-opt strong{display:block;color:var(--ink)}
 .cookie-opt span span{display:block;font-size:.92rem;color:var(--text)}
-html.cookie-open{overflow:hidden}
 .btn-outline{background:#fff;color:var(--marine);border-color:var(--marine)}
 .btn-outline:hover{background:#eef3f9}
-@media (max-width:360px){.cookie-actions{grid-template-columns:1fr}}
+
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -536,17 +548,27 @@ html.cookie-open{overflow:hidden}
 .choices-inline legend{font-weight:500;font-size:.96rem;margin-bottom:6px;padding:0}
 .choices-inline label{display:inline-flex;align-items:center;gap:8px;margin:4px 16px 4px 0;min-height:44px;font-weight:500}
 .choices-inline input{width:22px;height:22px;accent-color:var(--marine)}
-.choix-email{border:0;padding:0;margin:1.1rem 0 .4rem}
-.choix-email legend{font-size:.9rem;line-height:1.45;color:var(--text);padding:0;margin-bottom:8px}
-.choix-email .big-choice span{min-height:48px}
 .consent-check{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--muted);margin:1rem 0}
 .consent-check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--marine);margin-top:1px}
 .consent-check a{color:var(--marine)}
+.consent-check > span{flex:1;min-width:0}
 .btn-block{width:100%;margin-top:.6rem}
 .lp-args .benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:2rem}
 @media (max-width:900px){.lp-args .benefits{grid-template-columns:1fr}}
 .lp-args .benefit{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}
 .lp-args .benefit h3{margin-bottom:.5rem}
+/* Page publicitaire : « Combien ça coûte ? » (aides, sans prix) */
+.lp-cout{padding:clamp(56px,8vw,96px) 0}
+.aides-liste{list-style:none;padding:0;margin:2rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.aide{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;gap:.5rem}
+.aide h3{margin:0;font-size:1.1rem}
+.aide p{margin:0;font-size:.95rem;flex:1}
+.aide a{color:var(--marine);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.reste{margin-top:20px;background:#fff;border-left:4px solid var(--gold);border-radius:10px;padding:20px 22px}
+.reste h3{margin:0 0 .4rem;font-size:1.1rem}
+.reste p{margin:0}
+/* Téléphone : le formulaire arrive plus vite (les trois arguments et le bouton du haut sont repris plus bas) */
+@media (max-width:900px){.lp-hero .hero-points,.lp-hero .hero-actions{display:none}}
 @media (max-width:640px){.chantier-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chantier-steps>.step:first-child{grid-column:1/-1}.chantier-steps.steps-n2>.step:first-child{grid-column:auto}.chantier-steps .step-tag::before{content:none!important}}
 @media (prefers-reduced-motion:reduce){.chantier-card,.btn-arrow{transition:none}.chantier-track{scroll-behavior:auto}}
 /* chantiers:end */
@@ -714,14 +736,16 @@ html.cookie-open{overflow:hidden}
 <!-- aides:end -->
 
 <div class="cookie-banner" id="cookie-banner" hidden>
-  <div class="cookie-box" role="dialog" aria-modal="true" aria-labelledby="cookie-title" aria-describedby="cookie-text" tabindex="-1">
-    <p class="cookie-title" id="cookie-title">Vos choix en matière de cookies</p>
-    <p id="cookie-text">Ce site utilise le Pixel Meta, Google Analytics et le suivi des conversions Google Ads pour mesurer son audience et l'efficacité de nos publicités. Vous pouvez changer d'avis à tout moment via « Gérer mes cookies » en bas de page. <a href="confidentialite.html#cookies">En savoir plus</a></p>
+  <div class="cookie-box" role="region" aria-labelledby="cookie-title" tabindex="-1">
+    <div class="cookie-text">
+      <p class="cookie-title" id="cookie-title">Vos choix en matière de cookies</p>
+      <p id="cookie-text">Ce site utilise le Pixel Meta, Google Analytics et le suivi des conversions Google Ads pour mesurer son audience et l'efficacité de nos publicités. Vous pouvez changer d'avis à tout moment via « Gérer mes cookies » en bas de page. <a href="confidentialite.html#cookies">En savoir plus</a></p>
+    </div>
     <div class="cookie-actions" data-cookie-main>
+      <button type="button" class="btn btn-line cookie-more" data-cookie-custom-open>Personnaliser</button>
       <button type="button" class="btn btn-outline" data-consent="denied">Refuser</button>
       <button type="button" class="btn btn-gold" data-consent="granted">Accepter</button>
     </div>
-    <button type="button" class="btn btn-line cookie-more" data-cookie-custom-open>Personnaliser mes choix</button>
     <div class="cookie-custom" hidden>
       <label class="cookie-opt"><input type="checkbox" data-cookie-audience><span><strong>Mesure d’audience</strong><span>Google Analytics : pages vues, clics et demandes d’étude, pour améliorer le site.</span></span></label>
       <label class="cookie-opt"><input type="checkbox" data-cookie-ads><span><strong>Publicité</strong><span>Pixel Meta et suivi des conversions Google Ads, avec votre email et votre téléphone chiffrés à l’envoi de votre demande : mesurer l’efficacité de nos publicités.</span></span></label>
@@ -780,34 +804,35 @@ html.cookie-open{overflow:hidden}
     });
   }
 
-  // Modale bloquante : le reste de la page est rendu inerte (ni clic, ni tabulation) jusqu'au choix.
-  // Pas de fermeture par Échap ni par clic sur le fond.
-  function setInert(on){
-    Array.prototype.forEach.call(document.body.children, function(el){
-      if (el !== banner && el.tagName !== "SCRIPT" && !el.hasAttribute("data-no-inert")) { if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); }
-    });
+  // Bandeau en bas de page, non bloquant : la page et le formulaire restent utilisables sans avoir répondu.
+  // La page garde de la place en bas pour que le bandeau ne cache jamais la fin du contenu.
+  function fit(){
+    if (banner.hidden) return;
+    document.documentElement.style.setProperty("--cookie-h", box.offsetHeight + "px");
   }
   var mainActions = banner.querySelector("[data-cookie-main]");
-  var moreBtn = banner.querySelector("[data-cookie-custom-open]");
   var customPanel = banner.querySelector(".cookie-custom");
   var cbAudience = banner.querySelector("[data-cookie-audience]");
   var cbAds = banner.querySelector("[data-cookie-ads]");
   function showCustom(on){
-    mainActions.hidden = on; moreBtn.hidden = on; customPanel.hidden = !on;
+    mainActions.hidden = on; customPanel.hidden = !on;
     if (on){ var cur = read() || { audience: false, ads: false }; cbAudience.checked = cur.audience; cbAds.checked = cur.ads; }
+    fit();
   }
-  function open(){
+  // focus : seulement quand le visiteur l'ouvre lui-même (« Gérer mes cookies ») ; à l'arrivée, le bandeau ne prend pas le focus
+  function open(focus){
     showCustom(false);
     banner.hidden = false;
     document.documentElement.classList.add("cookie-open");
-    setInert(true);
-    box.focus();
+    fit();
+    if (focus) box.focus({ preventScroll: true });
   }
   function close(){
     banner.hidden = true;
     document.documentElement.classList.remove("cookie-open");
-    setInert(false);
+    document.documentElement.style.removeProperty("--cookie-h");
   }
+  window.addEventListener("resize", fit);
 
   function choose(c){
     save(c);
@@ -824,7 +849,7 @@ html.cookie-open{overflow:hidden}
     else if (t.closest("[data-cookie-custom-save]")) choose({ audience: cbAudience.checked, ads: cbAds.checked });
   });
   document.addEventListener("click", function(e){
-    if (e.target.closest("[data-cookie-settings]")) open();
+    if (e.target.closest("[data-cookie-settings]")) open(true);
   });
 
   // Mesure des demandes d'étude, uniquement si consentement (appelé par le formulaire)
@@ -832,8 +857,8 @@ html.cookie-open{overflow:hidden}
   var choice = read();
   if (choice && choice.ads) loadPixel();
   if (choice && window.dhOnConsent) window.dhOnConsent(choice);
-  // Les pages légales (data-cookie-prompt="manual") restent lisibles : la modale n'y s'ouvre que via « Gérer mes cookies ».
-  else if (choice === null && document.body.getAttribute("data-cookie-prompt") !== "manual") open();
+  // Les pages légales (data-cookie-prompt="manual") : le bandeau n'y s'ouvre que via « Gérer mes cookies ».
+  else if (choice === null && document.body.getAttribute("data-cookie-prompt") !== "manual") open(false);
 })();
 </script>
 </body>
