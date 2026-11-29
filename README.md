@@ -32,7 +32,7 @@ Rien n'est publié sans les trois étapes (avant, pendant, après), l'accord éc
 Maquette locale avec les chantiers non publiés : `python3 tools/build_chantiers.py --apercu /tmp/apercu` (ne jamais mettre en ligne).
 
 Mesure et envoi des demandes : bloc `DH_CONFIG` dans le script `<!-- mesure:start -->` d'`index.html` (adresse de la source « Formulaire web » du CRM,
-identifiants GA4 et Google Ads). Test A/B du titre : `?v=b` sur la page publicitaire. La case « recevoir des conseils par email » est unique et facultative (le test case / oui-non est terminé : 9 oui sur 11 dans les deux cas).
+identifiants GA4 et Google Ads). Test A/B du titre : `?v=b` sur la page publicitaire. La case « recevoir des conseils par email » est unique et facultative (le test case / oui-non est terminé).
 Bandeau cookies : barre en bas de page, non bloquante, sur tout le site.
 Publicités Meta : ajouter dans « Paramètres d'URL » `utm_source=facebook&utm_campaign={{campaign.name}}&utm_term={{adset.name}}&utm_content={{ad.name}}` pour que le CRM affiche la campagne.
 
