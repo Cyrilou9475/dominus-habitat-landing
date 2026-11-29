@@ -361,10 +361,8 @@ def layout(index, *, title, description, canonical, body, robots="index, follow"
         # Page publicitaire : en-tête réduit à la marque (pas de navigation), pied de page légal seulement
         header = re.sub(r'<a class="header-link".*?</a>', "", header, flags=re.S)
         footer = re.sub(r'<div>\s*<h2>La page</h2>.*?</div>\s*', "", footer, count=1, flags=re.S)
-    if "<!-- renov -->" in body:  # encart placé dans le contenu, près du texte sur les travaux
-        body, renov_top = body.replace("<!-- renov -->", renov), ""
-    else:
-        renov_top = f'<div class="wrap renov-top">\n{renov}\n</div>'
+    # Encart France Rénov' (mention obligatoire) : en bas de page, juste avant le pied de page, sur toutes les pages
+    renov_bottom = f'<div class="wrap renov-bottom">\n{renov}\n</div>'
     og = og_image or f"{SITE}assets/logo-dominus-habitat.png"
     return f"""<!doctype html>
 <html lang="fr">
@@ -395,11 +393,12 @@ def layout(index, *, title, description, canonical, body, robots="index, follow"
 <a class="skip" href="#contenu">Aller au contenu</a>
 
 {header}
-{renov_top}
 
 <main id="contenu">
 {body}
 </main>
+
+{renov_bottom}
 
 {footer}
 
@@ -658,7 +657,6 @@ def page_lp(index, items, out_root):
           <p>Un conseiller Dominus Habitat vous rappelle sous 24 h ouvrées pour préparer votre étude gratuite.</p>
         </div>
       </div>
-<!-- renov -->
     </div>
   </div>
 </div>
