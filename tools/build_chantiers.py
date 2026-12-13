@@ -263,14 +263,9 @@ LP_JS = r"""<script>
   "use strict";
   var form = document.getElementById("lead-form"); if (!form) return;
   function setError(input, id, msg){ document.getElementById(id).textContent = msg || ""; if (input) input.setAttribute("aria-invalid", msg ? "true" : "false"); return !msg; }
-  // La question « Vous êtes » n'apparaît qu'une fois le type de logement choisi.
-  var statutBloc = document.getElementById("statut-bloc");
-  function majStatut(){ statutBloc.hidden = !form.querySelector("input[name=logement]:checked"); }
   form.addEventListener("change", function(e){
-    if (e.target.name === "logement"){ majStatut(); document.getElementById("err-logement").textContent = ""; }
-    if (e.target.name === "proprietaire") document.getElementById("err-proprietaire").textContent = "";
+    if (e.target.name === "logement") document.getElementById("err-logement").textContent = "";
   });
-  majStatut();
   // Emails de conseils et d'offres : une case facultative (le test case / oui-non a donné le même taux d'accord, la case est gardée)
   var emailUi = "case";
   function emailConsent(){
@@ -281,19 +276,16 @@ LP_JS = r"""<script>
     e.preventDefault();
     if (form.website.value) return;
     var ok = true;
-    ok = setError(form.prenom, "err-prenom", form.prenom.value.trim().length < 2 ? "Indiquez votre prénom." : "") && ok;
     var t = form.tel.value.replace(/[\s.\-]/g, "");
     ok = setError(form.tel, "err-tel", /^(?:(?:\+|00)33|0)[1-9]\d{8}$/.test(t) ? "" : "Indiquez un numéro français valide, par exemple 06 12 34 56 78.") && ok;
     ok = setError(form.email, "err-email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.value.trim()) ? "" : "Indiquez une adresse email valide, par exemple nom@exemple.fr.") && ok;
     ok = setError(form.cp, "err-cp", /^(?:0[1-9]|[1-8]\d|9[0-8])\d{3}$/.test(form.cp.value.trim()) ? "" : "Indiquez un code postal à 5 chiffres.") && ok;
     var picked = form.querySelector("input[name=logement]:checked");
     ok = setError(null, "err-logement", picked ? "" : "Choisissez votre type de logement.") && ok;
-    var statut = form.querySelector("input[name=proprietaire]:checked");
-    if (picked) ok = setError(form.querySelector("input[name=proprietaire]"), "err-proprietaire", statut ? "" : "Indiquez si vous êtes propriétaire ou locataire.") && ok;
     ok = setError(form.consentement, "err-consent", form.consentement.checked ? "" : "Cochez la case pour que nous puissions vous rappeler.") && ok;
     if (!ok){ var bad = form.querySelector("[aria-invalid=true]"); if (bad) bad.focus(); return; }
     var emailC = emailConsent();
-    var data = { prenom: form.prenom.value.trim(), tel: form.tel.value.trim(), email: form.email.value.trim(), cp: form.cp.value.trim(), logement: picked.value, proprietaire: statut.value, consentement: "oui", consentement_email: emailC.valeur, consentement_email_texte: emailC.texte, consentement_email_ui: emailUi, page: location.href };
+    var data = { prenom: form.prenom.value.trim(), tel: form.tel.value.trim(), email: form.email.value.trim(), cp: form.cp.value.trim(), logement: picked.value, consentement: "oui", consentement_email: emailC.valeur, consentement_email_texte: emailC.texte, consentement_email_ui: emailUi, page: location.href };
     var btn = form.querySelector("button[type=submit]"), err = document.getElementById("err-envoi");
     btn.disabled = true; err.textContent = "";
     (window.dhSendLead ? window.dhSendLead(data) : Promise.resolve({ ok: true }))
@@ -609,6 +601,12 @@ def page_fiche(index, c, others, out_root):
 
 def page_lp(index, items, out_root):
     """Page d'atterrissage publicitaire : message = annonce, 3 chantiers, 3 arguments, formulaire court. noindex."""
+    # Sans JavaScript, le navigateur envoie le formulaire directement à Formspree (DH_CONFIG.emailEndpoint d'index.html) :
+    # la demande arrive quand même par email au lieu de partir vers la page d'accueil et d'être perdue.
+    m = re.search(r'emailEndpoint:\s*"(https://formspree\.io/f/[A-Za-z0-9]+)"', index)
+    if not m:
+        sys.exit("DH_CONFIG.emailEndpoint (Formspree) introuvable dans index.html : l'adresse d'envoi du formulaire est obligatoire")
+    FORMSPREE = m.group(1)
     strip = carousel(items[:3], "Trois chantiers avant, pendant, après") if items else ""
     body = f"""<div class="roof-bottom">
   <div class="page-hero lp-hero roof-panel">
@@ -625,24 +623,17 @@ def page_lp(index, items, out_root):
         <p class="hero-actions"><a class="btn btn-gold" href="#lp-form" data-cta="lp-hero" data-ab="cta" data-a="Demander mon étude gratuite" data-b="Recevoir mon étude gratuite">Demander mon étude gratuite{ARROW}</a></p>
       </div>
       <div class="lead" id="etude">
-        <form id="lead-form" class="lp-form" novalidate action="/" method="post">
+        <form id="lead-form" class="lp-form" novalidate action="{FORMSPREE}" method="post">
           <h2 id="lp-form">Demander mon étude gratuite</h2>
           <p class="lead-intro">Moins d'une minute, sans engagement.</p>
-          <div class="field"><label for="lp-prenom">Prénom</label><input id="lp-prenom" name="prenom" type="text" autocomplete="given-name" required maxlength="60" aria-describedby="err-prenom"><span class="err" id="err-prenom"></span></div>
+          <div class="field"><label for="lp-prenom">Prénom (facultatif)</label><input id="lp-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60"></div>
           <div class="field"><label for="lp-tel">Téléphone</label><input id="lp-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" aria-describedby="err-tel"><span class="err" id="err-tel"></span></div>
           <div class="field"><label for="lp-email">Email</label><input id="lp-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" aria-describedby="err-email"><span class="err" id="err-email"></span></div>
           <div class="field"><label for="lp-cp">Code postal</label><input id="lp-cp" name="cp" type="text" autocomplete="postal-code" inputmode="numeric" required maxlength="5" aria-describedby="err-cp"><span class="err" id="err-cp"></span></div>
           <fieldset class="choices-inline"><legend>Type de logement</legend>
-            <label><input type="radio" name="logement" value="Maison individuelle" required> Maison individuelle</label>
-            <label><input type="radio" name="logement" value="Maison de ville"> Maison de ville</label>
+            <label><input type="radio" name="logement" value="Maison" required> Maison</label>
+            <label><input type="radio" name="logement" value="Appartement"> Appartement</label>
             <span class="err" id="err-logement" role="alert"></span>
-          </fieldset>
-          <fieldset class="statut" id="statut-bloc" hidden><legend>Vous êtes</legend>
-            <div class="statut-choices">
-              <label class="big-choice"><input type="radio" name="proprietaire" value="Propriétaire" required><span>Propriétaire</span></label>
-              <label class="big-choice"><input type="radio" name="proprietaire" value="Locataire"><span>Locataire</span></label>
-            </div>
-            <span class="err" id="err-proprietaire" role="alert"></span>
           </fieldset>
           <label class="consent-check"><input type="checkbox" name="consentement" required><span>J'accepte d'être rappelé par Dominus Habitat au sujet de mon projet et que mes coordonnées soient transmises à une entreprise partenaire certifiée RGE pour la visite technique et le devis. <a href="/confidentialite.html">Politique de confidentialité</a>.<span class="err" id="err-consent"></span></span></label>
           <label class="consent-check consent-email" data-ui="case"><input type="checkbox" name="consentement_email_case" value="oui"><span>Je souhaite recevoir par email les conseils et offres de Dominus Habitat. Je peux me désinscrire à tout moment.</span></label>
