@@ -33,7 +33,7 @@ Maquette locale avec les chantiers non publiés : `python3 tools/build_chantiers
 
 Mesure et envoi des demandes : bloc `DH_CONFIG` dans le script `<!-- mesure:start -->` d'`index.html` (adresse de la source « Formulaire web » du CRM,
 identifiants GA4 et Google Ads). Test A/B du titre : `?v=b` sur la page publicitaire. La case « recevoir des conseils par email » est unique et facultative (le test case / oui-non est terminé).
-Bandeau cookies : fenêtre au centre de l'écran (Accepter / Refuser / Personnaliser), sur tout le site. Encart France Rénov' (mention obligatoire) : en bas de chaque page, juste avant le pied de page.
+Bandeau cookies : bandeau fixé en bas de l'écran, sur toute la largeur, sans voile ni blocage du défilement (Refuser / Accepter / Personnaliser mes choix), sur tout le site : la page et le formulaire restent utilisables sans y répondre. Page publicitaire : prénom facultatif, type de logement Maison / Appartement, plus de question propriétaire / locataire ; sans JavaScript, le formulaire part directement vers Formspree (`DH_CONFIG.emailEndpoint`, autorisé dans `form-action` d'`_headers`). Encart France Rénov' (mention obligatoire) : en bas de chaque page, juste avant le pied de page.
 Publicités Meta : ajouter dans « Paramètres d'URL » `utm_source=facebook&utm_campaign={{campaign.name}}&utm_term={{adset.name}}&utm_content={{ad.name}}` pour que le CRM affiche la campagne.
 
 **Consentement : Consent Mode v2 en mode avancé.** Tout est refusé par défaut (`ad_storage`, `analytics_storage`, `ad_user_data`,
