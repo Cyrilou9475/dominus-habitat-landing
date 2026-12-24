@@ -142,6 +142,20 @@ section{padding:clamp(64px,9vw,112px) 0}
   .hero-figures dd{font-size:.82rem}
 }
 
+/* ---------- Haut de page clair : mêmes informations, fond ivoire, photo visible ---------- */
+.hero,.hero.roof-panel{background:var(--ivory);color:var(--text)}
+@media (max-width:900px){.hero,.hero.roof-panel{background:var(--ivory)}}
+.hero h1{color:var(--ink);font-weight:600}
+.hero .h1-accent{color:var(--gold-title)}
+.hero-badge{border-color:rgba(138,101,22,.45);background:#fff;color:var(--gold-text)}
+.hero-sub{color:#42506a}.hero-sub strong{color:var(--ink)}
+.hero-points li{color:var(--ink)}.hero-points path{stroke:var(--marine)}
+.hero-figures{border-top-color:var(--line)}
+.hero-figures dt{color:var(--gold-text)}.hero-figures dd{color:var(--muted)}
+.hero .rge{background:#fff;border-color:var(--line)}.hero .rge p{color:var(--text)}.hero .rge strong{color:var(--marine)}
+.hero-side::before{content:"";display:block;height:clamp(180px,22vw,250px);border-radius:20px;background:url("/assets/hero-maison.webp") center 30%/cover no-repeat}
+.hero-side>.lead{position:relative;margin:-84px clamp(0px,2vw,24px) 0}
+
 /* ---------- Formulaire ---------- */
 .rge{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 18px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(236,184,85,.45)}
 .rge img{flex-shrink:0;height:72px;width:auto}
